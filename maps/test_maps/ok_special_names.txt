@@ -1,0 +1,8 @@
+nb_drones: 2
+start_hub: S_tart 0 0
+end_hub: End.Zone 3 0
+hub: Zone.A 1 0
+hub: h@1 2 0
+connection: S_tart-Zone.A
+connection: Zone.A-h@1
+connection: h@1-End.Zone
