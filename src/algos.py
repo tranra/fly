@@ -95,12 +95,6 @@ class Path():
                         else:
                             turn += _min
                         host = next_host
-
-                # host = queues.pop(0)
-                # if host.zone == "blocked":
-                #     host = queues.pop(0)
-                # print(f"next host: {host.name}")
-                # turn += zones[host.zone]
             else:
                 break
 

@@ -18,9 +18,9 @@ if __name__ == "__main__":
     # print(f"hub_data: {hub_data}\n")
 
     connex_data = tool.get_connection_data(data)
-    print("Connection:")
-    for item in connex_data:
-        print(item)
+    # print("Connection:")
+    # for item in connex_data:
+    #     print(item)
 
     print()
     hub_store: dict[str, Hub] = {}
@@ -73,7 +73,7 @@ if __name__ == "__main__":
     # print("\n\n")
     neighbors = map.find_neighbors(map.connections, map.hubs)
     # print(f"neighbors: {neighbors}")
-    print("Neigbors:")
+    # print("Neigbors:")
     # for key in neighbors:
     #     print(f"hub: {key}")
     #     for item in neighbors[key]:
@@ -87,7 +87,7 @@ if __name__ == "__main__":
 
     algo = Test()
     way = algo.use_dijkstra(map, neighbors, map.start)
-    print(f"Path: {way}\n")
+    # print(f"Path: {way}\n")
 
     # drone = Drone()
     drones: list[Drone] = []

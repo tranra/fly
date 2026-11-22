@@ -16,8 +16,6 @@ class Test:
     def use_dijkstra(
         data: Map, neighbors: dict[str, list[Hub]],
         start: Hub, excluded: set[str] | None = None) -> list[str]:
-        # hubs: dict[str, Hub] = data.hubs
-        # start = data.start
 
         costs: dict[str, int | float] = {}
         parents: dict[str, str | None] = {}
@@ -27,34 +25,23 @@ class Test:
         way: list[list[str]] = [[data.start.name]]
         skip: set[str] = excluded if excluded is not None else set()
 
-        # if excluded:
-        #     for item in excluded:
-        #         neighbors.pop(item)
-
         for name in data.hubs:
             costs[name] = float('inf')
             parents[name] = None
             priorities[name] = 0
         costs[start.name] = 0
 
-
         while unvisited:
             min_cost = min(unvisited.values())
             for item in unvisited:
                 if min_cost == unvisited[item]:
                     current = item
-                    print(f"cc: {current}")
                     break
 
             done.add(current)
             parent_cost = unvisited.pop(current)
             data.hubs[current].is_visited = True
-            print("here")
-            # for h in neighbors[current]:
-            #     print(h.name)
-            # print()
             for host in neighbors.get(current, []):
-                # if host.zone == "blocked" or host.name in done:
                 if (host.zone == "blocked" or host.name in skip
                   or host.name in done):
                     continue
@@ -68,43 +55,16 @@ class Test:
                     costs[host.name] = turn
                     priorities[host.name] = bonus
                     unvisited[host.name] = turn
-                    print(f"iii: {unvisited}")
                     parents[host.name] = current
-            #     if turn < costs[host.name] or (
-            #       turn == costs[host.name] and
-            #       bonus > priorities[host.name]) or (
-            #       turn == costs[host.name] and
-            #       bonus == priorities[host.name]):
-            #         # if host.name:
-            #         hubs[current].next_hub.append(host.name)
-            # print(f'curent: {current}, next:{hubs[current].next_hub}')
-            # way.append(hubs[current].next_hub)
 
-        # print("Way:")
-        # for item in way:
-        #     if len(item) ==  0:
-        #         way.remove(item)
-        # for item in way:
-        #     print(item)
-        # print()
+        print(f"cost end: {costs[data.end.name]}")
 
-        # print(f"\nParents: {parents}\n")
-        # print("Parents")
-        # for item in parents:
-        #     print(f"{item}:{parents[item]}")
-        # print(f"Table of costs: {costs}\n")
-        # print(f"Done list: {done}\n")
-        # print(f"Priorities: {priorities}")
-
-        if costs[data.end.name] == float('inf'):
-            print("Unreachable goal!")
-            return []
+        # if costs[data.end.name] == float('inf'):
+        #     print("Unrrrreachable goal!")``
+        #     return []
 
         child = data.end.name
         path: list[str] = [child]
-        # while parents[child] is not None:
-        #     path.insert(0, parents[child])
-        #     child = parents[child]
         while True:
             parent = parents.get(child)
             if parent is None:

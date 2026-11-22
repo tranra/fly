@@ -10,7 +10,6 @@ def choose_map() -> Path:
         Path: path tp the chosen map.
     """
 
-    # project_root = Path(__file__).resolve().parents[1]
     print("\nFly_in")
     print("-"*30)
 
