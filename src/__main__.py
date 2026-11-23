@@ -4,6 +4,7 @@ from .config import Hub, Map, Drone
 import re
 # from .algos import Path
 from .path_finding import Test
+from .front import Visual
 
 
 if __name__ == "__main__":
@@ -102,5 +103,8 @@ if __name__ == "__main__":
         turn += 1
 
     print(f"turn:{turn}")
+
+    game = Visual()
+    game.draw()
 # except Exception as e:
 #     print(e)

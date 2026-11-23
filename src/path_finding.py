@@ -132,16 +132,16 @@ class Test:
             original_path = vehicule.path
             for attempt in range(2):
                 A = vehicule.position
-                if A not in vehicule.path:
-                    raise ValueError(f"{vehicule.name}: {A} not in its path")
-                idx = vehicule.path.index(A)
-                if idx + 1 >= len(vehicule.path):
+                if A not in original_path:
+                    raise ValueError(f"{vehicule.name}: {A} not in its path.")
+                idx = original_path.index(A)
+                if idx + 1 >= len(original_path):
                     raise ValueError(f"{vehicule.name}: no next hub after {A}")
-                B = vehicule.path[idx + 1]
+                B = original_path[idx + 1]
                 connection = None
                 for link in links:
                     if (A == link.a.name and B == link.b.name) or (
-                      B == link.a.name and A == link.b.name):
+                        B == link.a.name and A == link.b.name):
                         connection = link
                 if connection is None:
                     raise ValueError(f"{vehicule.name}: no connection {A}-{B}")
@@ -192,6 +192,7 @@ class Test:
                     break
                 old_turns = Test.path_turns(vehicule.path[idx:], hubs)
                 new_turns = Test.path_turns(new_path, hubs)
+                print(old_turns, new_turns, idx)
                 if new_turns > old_turns + 1:
                     break
                 vehicule.path = new_path
