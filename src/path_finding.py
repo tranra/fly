@@ -14,15 +14,14 @@ class Test:
 
     @staticmethod
     def use_dijkstra(
-        data: Map, neighbors: dict[str, list[Hub]],
-        start: Hub, excluded: set[str] | None = None) -> list[str]:
+      data: Map, neighbors: dict[str, list[Hub]],
+      start: Hub, excluded: set[str] | None = None) -> list[str]:
 
         costs: dict[str, int | float] = {}
         parents: dict[str, str | None] = {}
         priorities: dict[str, int] = {}
         unvisited: dict[str, int | float] = {start.name: 0}
         done: set[str] = set()
-        way: list[list[str]] = [[data.start.name]]
         skip: set[str] = excluded if excluded is not None else set()
 
         for name in data.hubs:
@@ -40,10 +39,9 @@ class Test:
 
             done.add(current)
             parent_cost = unvisited.pop(current)
-            data.hubs[current].is_visited = True
             for host in neighbors.get(current, []):
                 if (host.zone == "blocked" or host.name in skip
-                  or host.name in done):
+                   or host.name in done):
                     continue
                 turn = parent_cost + Test.turn_cost(host)
                 bonus = priorities[current]
@@ -57,11 +55,8 @@ class Test:
                     unvisited[host.name] = turn
                     parents[host.name] = current
 
-        print(f"cost end: {costs[data.end.name]}")
-
-        # if costs[data.end.name] == float('inf'):
-        #     print("Unrrrreachable goal!")``
-        #     return []
+        if costs[data.end.name] == float('inf'):
+            return []
 
         child = data.end.name
         path: list[str] = [child]
@@ -132,16 +127,16 @@ class Test:
             original_path = vehicule.path
             for attempt in range(2):
                 A = vehicule.position
-                if A not in original_path:
+                if A not in vehicule.path:
                     raise ValueError(f"{vehicule.name}: {A} not in its path.")
-                idx = original_path.index(A)
-                if idx + 1 >= len(original_path):
+                idx = vehicule.path.index(A)
+                if idx + 1 >= len(vehicule.path):
                     raise ValueError(f"{vehicule.name}: no next hub after {A}")
-                B = original_path[idx + 1]
+                B = vehicule.path[idx + 1]
                 connection = None
                 for link in links:
                     if (A == link.a.name and B == link.b.name) or (
-                        B == link.a.name and A == link.b.name):
+                      B == link.a.name and A == link.b.name):
                         connection = link
                 if connection is None:
                     raise ValueError(f"{vehicule.name}: no connection {A}-{B}")
@@ -152,7 +147,8 @@ class Test:
                     free_hub = hubs[B].max_drone - occupancy[B] - reserved[B]
                 free_link = connection.max_link_capacity - link_use[connection]
 
-                if free_hub > 0 and free_link > 0 and hubs[B].zone != 'blocked':
+                if (free_hub > 0 and free_link > 0
+                   and hubs[B].zone != 'blocked'):
                     occupancy[A] -= 1
                     link_use[connection] += 1
 
