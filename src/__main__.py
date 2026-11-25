@@ -105,6 +105,6 @@ if __name__ == "__main__":
     print(f"turn:{turn}")
 
     game = Visual()
-    game.draw()
+    game.draw(map)
 # except Exception as e:
 #     print(e)

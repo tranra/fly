@@ -1,5 +1,8 @@
+import pygame
+
+
 class Hub():
-    def __init__(self, name: str, x: int, y: int, color: str | None,
+    def __init__(self, name: str, x: int, y: int, color: str,
                  zone: str, max_drone: int, is_visited: bool):
         self.name = name
         self.x = x
@@ -39,7 +42,7 @@ class Hub():
                 "Error: Hub coordinates must be integers.\n"
                 ) from None
 
-        color: str | None = None
+        color: str = "black"
         zone: str = "normal"
         max_drone = 1
 
@@ -57,7 +60,10 @@ class Hub():
                     raise ValueError(
                         f"Error: Invalid color '{contents[1]} "
                         f"in {var}'.\n")
-                color = contents[1]
+                if contents[1] == 'rainbow':
+                    color = 'green'
+                else:
+                    color = contents[1]
             elif contents[0] == 'zone':
                 if not (
                     contents[1].isalpha() and contents[1] in zone_type

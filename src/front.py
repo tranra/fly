@@ -1,25 +1,65 @@
 import pygame
-
+from .config import Map
 
 class Visual():
     @staticmethod
-    def draw() -> None:
+    def coord_conversion(map: Map, width: int,
+                         heigth: int, margin: int) -> None:
+        hubs = map.hubs
+        store_x: list[int] = [hubs[hub].x for hub in hubs]
+        store_y: list[int] = [hubs[hub].y for hub in hubs]
+        x_max = max(store_x)
+        y_min = min(store_y)
+        y_max = max(store_y)
+
+        count = 0
+        for n in range(y_min, y_max + 1):
+            count += 1
+
+        index_x = round(width // x_max)
+        index_y = round(heigth // count)
+
+        if index_x < index_y:
+            index = index_x
+        else:
+            index = index_y
+
+        middle = heigth // 2
+        for hub in hubs:
+            hubs[hub].x = margin + (index * hubs[hub].x)
+            hubs[hub].y = middle + (index * hubs[hub].y * (-1))
+
+    @staticmethod
+    def draw(map: Map) -> None:
+        connections = map.connections
+        hubs = map.hubs
+
         pygame.init()
-        window = pygame.display.set_mode((600, 600))
+        width = 1400
+        heigth = 600
+        surface = width - 200
+
+        window = pygame.display.set_mode((width, heigth))
         pygame.display.set_caption("FLY_IN")
 
         window.fill("white")
         pygame.display.flip()
 
-        pygame.draw.circle(window, "blue", [30, 100], 10, 0)
-        pygame.draw.circle(window, "blue", [150, 100], 10, 0)
+        Visual.coord_conversion(map, surface, heigth, margin=100)
+        for link in connections:
+            pygame.draw.line(window, "grey",
+                             [link.a.x, link.a.y],
+                             [link.b.x, link.b.y], 3)
 
-        pygame.draw.line(window, "black", [30, 100], [150, 100], 3)
+        for host in hubs:
+            pygame.draw.circle(window, hubs[host].color,
+                               [hubs[host].x, hubs[host].y], 10, 0)
 
-        pygame.display.update()
-
-        running = True
-        while running:
+        # running = True
+        while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    running = False
+                    # running = False
+                    pygame.quit()
+                    quit()
+            pygame.display.update()
