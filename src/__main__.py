@@ -4,7 +4,7 @@ from .config import Hub, Map, Drone
 import re
 # from .algos import Path
 from .path_finding import Test
-from .front import Visual
+from .visual import Visual
 
 
 if __name__ == "__main__":
@@ -98,13 +98,39 @@ if __name__ == "__main__":
             drones.append(vehicule)
 
     turn = 0
+    start_state: list[str] = []
+    drones_gps: list[list[str]] = []
+    # for id in drones:
+    #     start_state.append(id.name + '-' + id.position)
+
+    drones_gps.append(start_state)
+
     while not all(drone.delivered for drone in drones):
-        print(algo.play_turn(drones, map, neighbors))
+        drones_gps.append(algo.play_turn(drones, map, neighbors))
         turn += 1
 
-    print(f"turn:{turn}")
+    # for drone in drones:
+    #     print(drone.id, drone.path)
+
+    # for location in drones_gps:
+    #     # print(location)
+    #     for c in location:
+    #         print(c, end=" ")
+    #     print()
+
+    # for i in range(len(drones_gps)):
+    #     print(drones_gps[i])
+    #     for d in drones_gps[i]:
+    #         var:list[str] = d.split('-')
+    #         # print(item)
+    #         # if var[1] in hub_store:
+    #         #     print(hub_store[var[1]].x, hub_store[var[1]].y)
+
+    #         print(var)
+
+    print(f"\nturn:{turn}")
 
     game = Visual()
-    game.draw(map)
+    game.draw_map(map, drones_gps, drones)
 # except Exception as e:
 #     print(e)

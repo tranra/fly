@@ -84,7 +84,7 @@ class Test:
         occupancy: dict[str, int] = {}
         reserved: dict[str, int] = {}
         link_use: dict[Connection, int] = {}
-        line: list[str] = []
+        location: list[str] = []
 
         for hub in hubs:
             occupancy[hub] = 0
@@ -120,7 +120,7 @@ class Test:
                 drone.link = None
                 if drone.position == map.end.name:
                     drone.delivered = True
-                line.append(drone.name + '-' + drone.position)
+                location.append(drone.id + '-' + drone.position)
 
         for entry in waiting:
             vehicule = next(iter(entry))
@@ -128,10 +128,10 @@ class Test:
             for attempt in range(2):
                 A = vehicule.position
                 if A not in vehicule.path:
-                    raise ValueError(f"{vehicule.name}: {A} not in its path.")
+                    raise ValueError(f"{vehicule.id}: {A} not in its path.")
                 idx = vehicule.path.index(A)
                 if idx + 1 >= len(vehicule.path):
-                    raise ValueError(f"{vehicule.name}: no next hub after {A}")
+                    raise ValueError(f"{vehicule.id}: no next hub after {A}")
                 B = vehicule.path[idx + 1]
                 connection = None
                 for link in links:
@@ -139,7 +139,7 @@ class Test:
                       B == link.a.name and A == link.b.name):
                         connection = link
                 if connection is None:
-                    raise ValueError(f"{vehicule.name}: no connection {A}-{B}")
+                    raise ValueError(f"{vehicule.id}: no connection {A}-{B}")
 
                 if B == map.start.name or B == map.end.name:
                     free_hub = float('inf')
@@ -157,12 +157,12 @@ class Test:
                         vehicule.target = B
                         vehicule.link = connection
                         reserved[B] += 1
-                        line.append(vehicule.name + '-' + connection.a.name +
+                        location.append(vehicule.id + '-' + connection.a.name +
                                     '-' + connection.b.name)
                     else:
                         occupancy[B] += 1
                         vehicule.position = B
-                        line.append(vehicule.name + '-' + B)
+                        location.append(vehicule.id + '-' + B)
                         if B == map.end.name:
                             vehicule.delivered = True
                     break
@@ -183,14 +183,21 @@ class Test:
 
                 if A in hubs:
                     start = hubs[A]
-                new_path = Test.use_dijkstra(map, neighbors, start, excluded)
-                if not new_path:
+                next_path = Test.use_dijkstra(map, neighbors, start, excluded)
+                if not next_path:
                     break
                 old_turns = Test.path_turns(vehicule.path[idx:], hubs)
-                new_turns = Test.path_turns(new_path, hubs)
-                print(old_turns, new_turns, idx)
+                # print(f"\nidxxx: {vehicule.path[idx:]}")
+                # print(f"\nbefore idxxx: {vehicule.path[:idx]}")
+
+                new_turns = Test.path_turns(next_path, hubs)
+                # print(old_turns, new_turns, idx)
                 if new_turns > old_turns + 1:
                     break
+                new_path = vehicule.path[:idx] + next_path
                 vehicule.path = new_path
 
-        return line
+        # for drone in drones:
+        #     print(drone.id, drone.path)
+
+        return location

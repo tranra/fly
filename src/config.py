@@ -240,10 +240,10 @@ class Map():
 
 
 class Drone:
-    def __init__(self, name: str, index: int, in_transit: bool,
+    def __init__(self, id: str, index: int, in_transit: bool,
                  delivered: bool, path: list[str]):
 
-        self.name = name
+        self.id = id
         self.index = index
         self.in_transit = in_transit
         self.delivered = delivered
@@ -258,9 +258,9 @@ class Drone:
     def config_drone(cls, num: int, path: list[str]) -> "Drone":
         if not path:
             raise ValueError("No path found.")
-        name = "D" + str(num)
+        id = "D" + str(num)
         index = 0
         in_transit = False
         delivered = False
 
-        return cls(name, index, in_transit, delivered, path)
+        return cls(id, index, in_transit, delivered, path)
