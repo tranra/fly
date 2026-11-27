@@ -4,7 +4,7 @@ from .config import Hub, Map, Drone
 import re
 # from .algos import Path
 from .path_finding import Test
-from .visual import Visual
+from .simulator import Simulator
 
 
 if __name__ == "__main__":
@@ -112,11 +112,11 @@ if __name__ == "__main__":
     # for drone in drones:
     #     print(drone.id, drone.path)
 
-    # for location in drones_gps:
-    #     # print(location)
-    #     for c in location:
-    #         print(c, end=" ")
-    #     print()
+    for location in drones_gps:
+        # print(location)
+        for c in location:
+            print(c, end=" ")
+        print()
 
     # for i in range(len(drones_gps)):
     #     print(drones_gps[i])
@@ -130,7 +130,7 @@ if __name__ == "__main__":
 
     print(f"\nturn:{turn}")
 
-    game = Visual()
+    game = Simulator()
     game.draw_map(map, drones_gps, drones)
 # except Exception as e:
 #     print(e)
