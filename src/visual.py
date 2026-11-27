@@ -1,8 +1,8 @@
 import pygame
 from .config import Map, Drone, Hub
-from typing import Any
 
-class Simulator():
+
+class HubForVisual():
     def __init__(self, name: str, px: int, py: int,
                  color: str, v_drones: list[Drone]):
         self.name = name
@@ -13,8 +13,8 @@ class Simulator():
 
     @classmethod
     def coord_conversion(cls, map: Map, hub: Hub, width: int,
-                         heigth: int, drones: list[Drone], margin: int,
-                         ) -> "Simulator":
+                         heigth: int, drones: list[Drone],
+                         margin: int) -> "HubForVisual":
         hubs = map.hubs
         store_x: list[int] = [hubs[hub].x for hub in hubs]
         store_y: list[int] = [hubs[hub].y for hub in hubs]
@@ -22,35 +22,19 @@ class Simulator():
         x_min = min(store_x)
         y_min = min(store_y)
         y_max = max(store_y)
-        # coordinates: dict[str, tuple[int, int]] = {}
 
-        # count = 0
-        # for n in range(y_min, y_max + 1):
-        #     count += 1
-
-        # index_x = round(width // x_max)
-        # index_y = round(heigth // count)
-
-        # if index_x < index_y:
-        #     index = index_x
-        # else:
-        #     index = index_y
-
-        # middle = (heigth // 2)
-        # for hub in hubs:
-        #     x = margin + (index * hubs[hub].x)
-        #     y = (middle + (middle // 3)) + (index * hubs[hub].y * (-1))
-        #     temp: tuple[int, int] = x, y
-        #     coordinates[hub] = temp
-
-        free_w = width - margin
-        free_h = heigth - margin
+        radius = 10
+        pad = margin + radius
+        usable_w = width - 2 * pad
+        usable_h = heigth - 2 * pad
         x_range = x_max - x_min
         y_range = y_max - y_min
 
-        index = min(free_w // max(x_range, 1), free_h // max(y_range, 1))
-        px = margin + (hub.x - x_min) * index + (free_w - x_range * index) // 2
-        py = margin + (y_max - hub.y) * index + (free_h - y_range * index) // 2
+        index = min(usable_w / max(x_range, 1), usable_h / max(y_range, 1))
+        px = round(pad + (hub.x - x_min) * index +
+                   (usable_w - x_range * index) / 2)
+        py = round(pad + (y_max - hub.y) * index +
+                   (usable_h - y_range * index) / 2)
 
         v_drones: list[Drone] = []
         for id in drones:
@@ -59,94 +43,128 @@ class Simulator():
 
         return cls(hub.name, px, py, hub.color, v_drones)
 
-    # @staticmethod
-    # def draw_drones(window: Any, drones: list[Drone],
-    #                 map: Map, gps: list[list[str]],
-    #                 pygame_hubs: list[Simulator]) -> None:
-    #     hubs = map.hubs
-    #     for id in drones:
-    #         x = coordinates[id.path[0]][0]
-    #         y = coordinates[id.path[0]][1]
-    #         pygame.draw.circle(window, 'black', [x, y], 5, 0)
 
-        # for o in Simulator.get_v(gps):
-        #     # print(o)
-        #     if hubs.get(o[1]):
-        #         pygame.draw.circle(window, 'black',
-        #                             [hubs[o[1]].x, hubs[o[1]].y],
-        #                             5, 0)
+class DroneForVisual:
+    def __init__(self, id: str, dx: int, dy: int):
+        self.id = id
+        self.dx = dx
+        self.dy = dy
+
+    @classmethod
+    def to_pixel(cls, turn_state: dict[str, tuple[str, str]],
+                 drone: Drone, pygame_hubs: list[HubForVisual]
+                 ) -> 'DroneForVisual':
+
+        # for id in turn_state:
+        if turn_state[drone.id][1] and pygame_hubs:
+            for hub in pygame_hubs:
+                if hub.name and turn_state[drone.id][0] == hub.name:
+                    pa_x = hub.px
+                    pa_y = hub.py
+                if turn_state[drone.id][1] == hub.name:
+                    pb_x = hub.px
+                    pb_y = hub.py
+            id_x = round((pb_x + pa_x) / 2)
+            id_y = round((pb_y + pa_y) / 2)
+        elif not turn_state[drone.id][1] and pygame_hubs:
+            for hub in pygame_hubs:
+                if hub.name and turn_state[drone.id][0] == hub.name:
+                    id_x = hub.px
+                    id_y = hub.py
+
+        return cls(drone.id, id_x, id_y)
 
 
-    # @staticmethod
-def draw_map(map: Map, pygame_hubs: list[Simulator]) -> None:
-    connections = map.connections
-    hubs = map.hubs
+class VisualTools:
+    @staticmethod
+    def turn_shot(drone_gps: list[list[str]],
+                  drones: list[Drone]
+                  ) -> list[dict[str, tuple[str, str]]]:
 
-    pygame.init()
-    width = 1400
-    heigth = 600
-    # surface = width - 200
+        current: dict[str, tuple[str, str]] = {}
+        for vehicule in drones:
+            current[vehicule.id] = vehicule.path[0], ''
 
-    window = pygame.display.set_mode((width, heigth))
-    pygame.display.set_caption("FLY_IN")
+        states: list[dict[str, tuple[str, str]]] = []
 
-    window.fill("white")
-    pygame.display.flip()
+        for turn in drone_gps:
+            for entry in turn:
+                parts = entry.split('-')
+                drone = parts[0]
 
-    # coordinates: dict[str, tuple[int, int]] = (
-    #     Simulator.coord_conversion(map, surface, heigth, margin=100))
+                if len(parts) == 2:
+                    current[drone] = parts[1], ''
+                elif len(parts) == 3:
+                    current[drone] = parts[1], parts[2]
 
-    # for link in connections:
-    #     x_a = coordinates[link.a.name][0]
-    #     y_a = coordinates[link.a.name][1]
-    #     x_b = coordinates[link.b.name][0]
-    #     y_b = coordinates[link.b.name][1]
-    #     pygame.draw.line(window, "grey", [x_a, y_a], [x_b, y_b], 3)
+            states.append(current.copy())
 
-    # for host in hubs:
-    #     x = coordinates[host][0]
-    #     y = coordinates[host][1]
-    #     pygame.draw.circle(window, hubs[host].color, [x, y], 10, 0)
+        return states
 
-    # # running = True
-    # Simulator.draw_drones(window, drones, map, gps, coordinates)
+    @staticmethod
+    def draw_map(map: Map, pygame_hubs: list[HubForVisual],
+                 shots: list[dict[str, tuple[str, str]]],
+                 drones: list[Drone]) -> None:
+        connections = map.connections
 
-    # pygame_hubs: list[Simulator] = []
-    # for host in hubs:
-    #     hub = Simulator.coord_conversion(map, hubs[host],
-    #                                         width, heigth, drones, margin=100)
-    #     pygame_hubs.append(hub)
+        pygame.init()
+        width = 1400
+        heigth = 600
 
-    hubs_by_name = {hub.name: hub for hub in pygame_hubs}
-    for link in connections:
-        hub_a = hubs_by_name.get(link.a.name)
-        hub_b = hubs_by_name.get(link.b.name)
-        if hub_a is None or hub_b is None:
-            continue
-        pygame.draw.line(
-            window, 'grey',
-            [hub_a.px, hub_a.py],
-            [hub_b.px, hub_b.py],
-            3,
-        )
+        window = pygame.display.set_mode((width, heigth))
+        pygame.display.set_caption("FLY_IN")
 
-    for hub in pygame_hubs:
-        pygame.draw.circle(window, hub.color, [hub.px, hub.py], 10, 0)
+        hubs_by_name = {hub.name: hub for hub in pygame_hubs}
+        clock = pygame.time.Clock()
+        turn = 0
+        frames = 0
+        turn_frame = 30
 
-    while True:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                # running = False
-                pygame.quit()
-                quit()
-        pygame.display.update()
+        pygame.display.flip()
 
-    # @staticmethod
-    # def get_v(gps) -> list[list[str]]:
-    #     lst: list[list[str]] = []
-    #     for i in range(len(gps)):
-    #         # print(gps[i])
-    #         for d in gps[i]:
-    #             lst.append(d.split('-'))
-    #     return lst
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    return
 
+            window.fill("white")
+
+            for link in connections:
+                hub_a = hubs_by_name.get(link.a.name)
+                hub_b = hubs_by_name.get(link.b.name)
+                if hub_a is None or hub_b is None:
+                    continue
+                pygame.draw.line(
+                    window, 'grey',
+                    [hub_a.px, hub_a.py],
+                    [hub_b.px, hub_b.py],
+                    3)
+
+            for hub in pygame_hubs:
+                pygame.draw.circle(
+                    window, hub.color,
+                    [hub.px, hub.py], 10, 0)
+
+            progress = min(frames / turn_frame, 1)
+            previous = shots[max(turn - 1, 0)]
+            state = shots[turn]
+            places: dict[tuple[int, int], int] = {}
+            for drone in drones:
+                origin = DroneForVisual.to_pixel(previous, drone, pygame_hubs)
+                visual = DroneForVisual.to_pixel(state, drone, pygame_hubs)
+                x = round(origin.dx + (visual.dx - origin.dx) * progress)
+                y = round(origin.dy + (visual.dy - origin.dy) * progress)
+                key = visual.dx, visual.dy
+                rank = places.get(key, 0)
+                places[key] = rank + 1
+                pygame.draw.circle(
+                    window, 'black',
+                    [x, y], 5)
+
+            pygame.display.update()
+            clock.tick(30)
+            frames += 1
+            if frames >= turn_frame and turn < len(shots) - 1:
+                turn += 1
+                frames = 0

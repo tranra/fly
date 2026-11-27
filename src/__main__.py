@@ -2,9 +2,8 @@ from .utils import Tools
 from .map import choose_map
 from .config import Hub, Map, Drone
 import re
-# from .algos import Path
 from .path_finding import Test
-from .visual import Simulator, draw_map
+from .visual import HubForVisual, VisualTools
 
 
 if __name__ == "__main__":
@@ -98,23 +97,17 @@ if __name__ == "__main__":
             drones.append(vehicule)
 
     turn = 0
-    start_state: list[str] = []
-    drones_gps: list[list[str]] = []
-    # for id in drones:
-    #     start_state.append(id.name + '-' + id.position)
-
-    drones_gps.append(start_state)
+    start_state: list[str] = [
+        f"{drone.id}-{drone.path[0]}" for drone in drones]
+    drones_gps: list[list[str]] = [start_state]
 
     while not all(drone.delivered for drone in drones):
         drones_gps.append(algo.play_turn(drones, map, neighbors))
         turn += 1
 
-    # for drone in drones:
-    #     print(drone.id, drone.path)
-
-    for location in drones_gps:
+    for i in range(len(drones_gps)):
         # print(location)
-        for c in location:
+        for c in drones_gps[i]:
             print(c, end=" ")
         print()
 
@@ -132,11 +125,18 @@ if __name__ == "__main__":
 
     width = 1400
     heigth = 600
-    pygame_hubs: list[Simulator] = []
+    pygame_hubs: list[HubForVisual] = []
     for host in map.hubs.values():
-        v_hub = Simulator.coord_conversion(map, host, width, heigth, drones, margin=100)
+        v_hub = HubForVisual.coord_conversion(
+            map, host, width, heigth, drones, margin=100)
         pygame_hubs.append(v_hub)
 
-    draw_map(map, pygame_hubs)
+    shots = VisualTools.turn_shot(drones_gps, drones)
+    # for i in range(len(shot)):
+    #     print(f"turn{i}: {shot[i]}")
+    #     for drone in drones:
+    #         DroneForVisual.to_pixel(shot[i], drone, pygame_hubs)
+
+    VisualTools.draw_map(map, pygame_hubs, shots, drones)
 # except Exception as e:
 #     print(e)

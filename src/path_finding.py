@@ -158,7 +158,7 @@ class Test:
                         vehicule.link = connection
                         reserved[B] += 1
                         location.append(vehicule.id + '-' + connection.a.name +
-                                    '-' + connection.b.name)
+                                        '-' + connection.b.name)
                     else:
                         occupancy[B] += 1
                         vehicule.position = B

@@ -1,6 +1,3 @@
-import pygame
-
-
 class Hub():
     def __init__(self, name: str, x: int, y: int, color: str,
                  zone: str, max_drone: int, is_visited: bool):
