@@ -1,4 +1,4 @@
-SRC:= src
+SRC:= main
 
 install:
 	pip install uv
@@ -13,11 +13,16 @@ debug:
 clean:
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +
 	find . -type d -name "__pycache__" -exec rm -rf {} +
+
+fclean:
 	rm -rf .venv
 
+test:
+	python -m unittest test.py
+
 lint:
-	uv run flake8 $(SRC)
-	uv run mypy $(SRC) \
+	uv run flake8 *.py
+	uv run mypy *.py \
 	--warn-return-any \
 	--warn-unused-ignores \
 	--ignore-missing-imports \
@@ -25,7 +30,7 @@ lint:
 	--check-untyped-defs
 
 lint-strict:
-	uv run flake8 $(SRC)
-	uv run mypy --strict $(SRC)
+	uv run flake8 *.py
+	uv run mypy --strict *.py
 
 .PHONY: venv install run debug clean lint lint-strict

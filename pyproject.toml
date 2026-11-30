@@ -1,10 +1,10 @@
 [project]
 name = "fly-in"
 version = "0.1.0"
-description = "Add your description here"
+description = "Drone routing system"
 readme = "README.md"
 authors = [
-    { name = "tranra", email = "tolotra.andrinantenaina@gmail.com" }
+    { name = "anratsim", email = "tolotra.andrinantenaina@gmail.com" }
 ]
 requires-python = ">=3.10"
 dependencies = [

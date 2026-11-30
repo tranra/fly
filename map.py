@@ -3,11 +3,14 @@ import sys
 
 
 def choose_map() -> Path:
-    """
-    Choose map form map directory via input choices.
+    """Ask for a map category and a file, then return that file.
 
-    Return:
-        Path: path tp the chosen map.
+    Returns:
+        Path: Path of the chosen map file.
+
+    Raises:
+        Exception: If the maps directory or the chosen category is empty,
+            or if the typed choice is out of range.
     """
 
     print("\nFly_in")

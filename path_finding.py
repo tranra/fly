@@ -1,9 +1,19 @@
-from .config import Map, Hub, Drone, Connection
+from config import Map, Hub, Drone, Connection
 
 
 class Test:
+    """Find paths and move the drones for one simulation turn."""
+
     @staticmethod
     def turn_cost(hub: Hub) -> int:
+        """Return the number of turns required to enter a hub.
+
+        Args:
+            hub (Hub): Hub being entered.
+
+        Returns:
+            int: 1 for a normal or priority hub, 2 for a restricted hub.
+        """
         zone: dict[str, int] = {'normal': 1,
                                 'priority': 1,
                                 'restricted': 2}
@@ -16,6 +26,21 @@ class Test:
     def use_dijkstra(
       data: Map, neighbors: dict[str, list[Hub]],
       start: Hub, excluded: set[str] | None = None) -> list[str]:
+        """Find a minimum-turn path from start to the map end.
+
+        A priority hub wins when two paths have the same turn cost.
+        Blocked hubs are ignored.
+
+        Args:
+            data (Map): Map that provides the end hub and every hub.
+            neighbors (dict[str, list[Hub]]): Hubs reachable from each hub.
+            start (Hub): Hub where the search begins.
+            excluded (set[str] | None): Hub names that the path must avoid.
+
+        Returns:
+            list[str]: Hub names from start to the end. Empty when no path
+                reaches the end.
+        """
 
         costs: dict[str, int | float] = {}
         parents: dict[str, str | None] = {}
@@ -71,6 +96,16 @@ class Test:
 
     @staticmethod
     def path_turns(path: list[str], hubs: dict[str, Hub]) -> int | float:
+        """Sum the turn cost of every hub entered by a path.
+
+        Args:
+            path (list[str]): Hub names. The first hub is the current one
+                and is not counted.
+            hubs (dict[str, Hub]): Hubs keyed by name.
+
+        Returns:
+            int | float: Total turns needed to walk the path.
+        """
         return sum(Test.turn_cost(hubs[name]) for name in path[1:])
 
     @staticmethod
@@ -78,6 +113,25 @@ class Test:
         drones: list[Drone], map: Map,
         neighbors: dict[str, list[Hub]]
                 ) -> list[str]:
+        """Move every drone that can move during one turn.
+
+        Drones already in transit arrive first. The others leave in order
+        of remaining distance. A full hub or link makes the drone wait, or
+        take another path when that path costs at most one extra turn.
+
+        Args:
+            drones (list[Drone]): Drones of the simulation.
+            map (Map): Map that provides hubs, links, and the end hub.
+            neighbors (dict[str, list[Hub]]): Hubs reachable from each hub.
+
+        Returns:
+            list[str]: Moves of this turn. Each item is "id-hub" or
+                "id-hub_a-hub_b" while the drone is in transit.
+
+        Raises:
+            ValueError: If a drone position is missing from its path, has
+                no next hub, or has no connection to that hub.
+        """
         hubs = map.hubs
         links = map.connections
 

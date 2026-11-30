@@ -1,6 +1,31 @@
 class Hub():
+    """Represent one zone of the map.
+
+    Attributes:
+        name (str): Unique hub name.
+        x (int): Horizontal map coordinate.
+        y (int): Vertical map coordinate.
+        color (str): Display color.
+        zone (str): Zone type: normal, blocked, restricted, or priority.
+        max_drone (int): Maximum number of drones allowed in the hub.
+        is_visited (bool): Whether a search has already visited the hub.
+        next_hub (list[str]): Names of hubs reachable from this one.
+        cost (int | float): Best known path cost toward this hub.
+    """
+
     def __init__(self, name: str, x: int, y: int, color: str,
                  zone: str, max_drone: int, is_visited: bool):
+        """Store the identity, position, and capacity of a hub.
+
+        Args:
+            name (str): Unique hub name.
+            x (int): Horizontal map coordinate.
+            y (int): Vertical map coordinate.
+            color (str): Display color.
+            zone (str): Zone type: normal, blocked, restricted, or priority.
+            max_drone (int): Maximum number of drones allowed in the hub.
+            is_visited (bool): Whether a search has already visited the hub.
+        """
         self.name = name
         self.x = x
         self.y = y
@@ -13,8 +38,16 @@ class Hub():
 
     @classmethod
     def host(cls, content: dict[str, str]) -> "Hub":
-        """
-        Hub configuration.
+        """Build a hub from one parsed map line.
+
+        Args:
+            content (dict[str, str]): One map entry, keyed by its line type.
+
+        Returns:
+            Hub: The hub described by the line.
+
+        Raises:
+            ValueError: If coordinates, metadata, or the zone type are invalid.
         """
 
         var = list(content.values())[0]
@@ -86,7 +119,24 @@ class Hub():
 
 
 class Connection():
+    """Represent a bidirectional link between two hubs.
+
+    Attributes:
+        a (Hub): First endpoint of the link.
+        b (Hub): Second endpoint of the link.
+        max_link_capacity (int): Maximum drones that may enter the link
+            during one turn.
+    """
+
     def __init__(self, a: Hub, b: Hub, max_link_capacity: int):
+        """Store the two endpoints and the link capacity.
+
+        Args:
+            a (Hub): First endpoint of the link.
+            b (Hub): Second endpoint of the link.
+            max_link_capacity (int): Maximum drones that may enter the link
+                during one turn.
+        """
         self.a = a
         self.b = b
         self.max_link_capacity = max_link_capacity
@@ -95,8 +145,18 @@ class Connection():
     def link(
         cls, hub_store: dict[str, Hub], content: dict[str, str]
             ) -> "Connection":
-        """
-        Connection configuration.
+        """Build a connection from one parsed map line.
+
+        Args:
+            hub_store (dict[str, Hub]): Hubs already created, keyed by name.
+            content (dict[str, str]): One map entry, keyed by its line type.
+
+        Returns:
+            Connection: The link described by the line.
+
+        Raises:
+            ValueError: If the line or its capacity is invalid.
+            AttributeError: If either endpoint name is unknown.
         """
 
         var = list(content.values())[0]
@@ -152,8 +212,27 @@ class Connection():
 
 
 class Map():
+    """Hold the hubs, links, and drone count of one simulation.
+
+    Attributes:
+        nb_drones (int): Number of drones that must reach the end.
+        hubs (dict[str, Hub]): Hubs keyed by name.
+        connections (list[Connection]): Links between hubs.
+        start (Hub): Departure hub.
+        end (Hub): Destination hub.
+    """
+
     def __init__(self, nb_drones: int, hubs: dict[str, Hub],
                  connections: list[Connection], start: Hub, end: Hub):
+        """Store the parsed map.
+
+        Args:
+            nb_drones (int): Number of drones that must reach the end.
+            hubs (dict[str, Hub]): Hubs keyed by name.
+            connections (list[Connection]): Links between hubs.
+            start (Hub): Departure hub.
+            end (Hub): Destination hub.
+        """
         self.nb_drones = nb_drones
         self.hubs = hubs
         self.connections = connections
@@ -166,8 +245,19 @@ class Map():
         hub_data: list[dict[str, str]],
         contacts: list[dict[str, str]]
                 ) -> "Map":
-        """
-        Configuration of the whole map.
+        """Build the map from the parsed file sections.
+
+        Args:
+            raw_data (list[dict[str, str]]): Every kept line of the map file.
+            hub_data (list[dict[str, str]]): Hub, start, and end lines.
+            contacts (list[dict[str, str]]): Connection lines.
+
+        Returns:
+            Map: The configured map. Start and end accept every drone.
+
+        Raises:
+            ValueError: If the drone count, a hub, or a connection is invalid.
+            Exception: If nb_drones is not a positive integer.
         """
 
         nb_drones = 1
@@ -222,6 +312,15 @@ class Map():
         connections: list[Connection],
         hubs: dict[str, Hub]
                     ) -> dict[str, list[Hub]]:
+        """List the hubs reachable from each hub.
+
+        Args:
+            connections (list[Connection]): Links of the map.
+            hubs (dict[str, Hub]): Hubs keyed by name.
+
+        Returns:
+            dict[str, list[Hub]]: Neighboring hubs for each hub name.
+        """
 
         neighbors: dict[str, list[Hub]] = {}
         for home in hubs.keys():
@@ -237,8 +336,31 @@ class Map():
 
 
 class Drone:
+    """Represent one drone moving along a path of hub names.
+
+    Attributes:
+        id (str): Drone identifier, such as D0.
+        index (int): Index of the current hub in the path.
+        in_transit (bool): Whether the drone is crossing a restricted link.
+        delivered (bool): Whether the drone has reached the end hub.
+        path (list[str]): Planned hub names from the start to the end.
+        position (str): Name of the hub currently occupied.
+        target (str): Name of the next hub on the path.
+        remaining (int): Number of hubs left after the current one.
+        link (Connection | None): Link being crossed while in transit.
+    """
+
     def __init__(self, id: str, index: int, in_transit: bool,
                  delivered: bool, path: list[str]):
+        """Place a drone on its path.
+
+        Args:
+            id (str): Drone identifier, such as D0.
+            index (int): Index of the current hub in the path.
+            in_transit (bool): Whether the drone is crossing a restricted link.
+            delivered (bool): Whether the drone has reached the end hub.
+            path (list[str]): Planned hub names from the start to the end.
+        """
 
         self.id = id
         self.index = index
@@ -253,6 +375,18 @@ class Drone:
 
     @classmethod
     def config_drone(cls, num: int, path: list[str]) -> "Drone":
+        """Create a drone waiting at the first hub of a path.
+
+        Args:
+            num (int): Drone number, used to build its identifier.
+            path (list[str]): Planned hub names from the start to the end.
+
+        Returns:
+            Drone: A drone that is not in transit and not delivered.
+
+        Raises:
+            ValueError: If the path is empty.
+        """
         if not path:
             raise ValueError("No path found.")
         id = "D" + str(num)

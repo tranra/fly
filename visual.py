@@ -1,10 +1,29 @@
 import pygame
-from .config import Map, Drone, Hub
+from config import Map, Drone, Hub
 
 
 class HubForVisual():
+    """Represent a hub placed in the pygame window.
+
+    Attributes:
+        name (str): Hub name.
+        px (int): Horizontal pixel position.
+        py (int): Vertical pixel position.
+        color (str): Circle color.
+        v_drones (list[Drone]): Drones whose path starts on a known hub.
+    """
+
     def __init__(self, name: str, px: int, py: int,
                  color: str, v_drones: list[Drone]):
+        """Store the pixel position and color of a hub.
+
+        Args:
+            name (str): Hub name.
+            px (int): Horizontal pixel position.
+            py (int): Vertical pixel position.
+            color (str): Circle color.
+            v_drones (list[Drone]): Drones whose path starts on a known hub.
+        """
         self.name = name
         self.px = px
         self.py = py
@@ -15,6 +34,22 @@ class HubForVisual():
     def coord_conversion(cls, map: Map, hub: Hub, width: int,
                          heigth: int, drones: list[Drone],
                          margin: int) -> "HubForVisual":
+        """Convert one hub from map coordinates to window pixels.
+
+        The scale keeps every hub inside the window, including the circle
+        radius and the margin on both sides.
+
+        Args:
+            map (Map): Map whose hubs set the coordinate range.
+            hub (Hub): Hub to place.
+            width (int): Window width in pixels.
+            heigth (int): Window height in pixels.
+            drones (list[Drone]): Drones stored on the visual hub.
+            margin (int): Empty pixels kept around the drawing.
+
+        Returns:
+            HubForVisual: The hub with its pixel position and color.
+        """
         hubs = map.hubs
         store_x: list[int] = [hubs[hub].x for hub in hubs]
         store_y: list[int] = [hubs[hub].y for hub in hubs]
@@ -45,7 +80,22 @@ class HubForVisual():
 
 
 class DroneForVisual:
+    """Represent a drone placed in the pygame window.
+
+    Attributes:
+        id (str): Drone identifier.
+        dx (int): Horizontal pixel position.
+        dy (int): Vertical pixel position.
+    """
+
     def __init__(self, id: str, dx: int, dy: int):
+        """Store the pixel position of a drone.
+
+        Args:
+            id (str): Drone identifier.
+            dx (int): Horizontal pixel position.
+            dy (int): Vertical pixel position.
+        """
         self.id = id
         self.dx = dx
         self.dy = dy
@@ -54,6 +104,17 @@ class DroneForVisual:
     def to_pixel(cls, turn_state: dict[str, tuple[str, str]],
                  drone: Drone, pygame_hubs: list[HubForVisual]
                  ) -> 'DroneForVisual':
+        """Place a drone on its hub, or halfway along its link.
+
+        Args:
+            turn_state (dict[str, tuple[str, str]]): Position of each drone.
+                The tuple is (hub, "") on a hub, or (hub_a, hub_b) in transit.
+            drone (Drone): Drone to place.
+            pygame_hubs (list[HubForVisual]): Hubs with pixel positions.
+
+        Returns:
+            DroneForVisual: The drone with its pixel position.
+        """
 
         # for id in turn_state:
         if turn_state[drone.id][1] and pygame_hubs:
@@ -76,10 +137,25 @@ class DroneForVisual:
 
 
 class VisualTools:
+    """Build the per-turn drone states and draw the simulation."""
+
     @staticmethod
     def turn_shot(drone_gps: list[list[str]],
                   drones: list[Drone]
                   ) -> list[dict[str, tuple[str, str]]]:
+        """Record the position of every drone after each turn.
+
+        A drone missing from a turn keeps its previous position.
+
+        Args:
+            drone_gps (list[list[str]]): Moves of each turn. Each move is
+                "id-hub" or "id-hub_a-hub_b".
+            drones (list[Drone]): Drones, used for the initial position.
+
+        Returns:
+            list[dict[str, tuple[str, str]]]: One dictionary per turn. The
+                tuple is (hub, "") or (hub_a, hub_b).
+        """
 
         current: dict[str, tuple[str, str]] = {}
         for vehicule in drones:
@@ -105,6 +181,21 @@ class VisualTools:
     def draw_map(map: Map, pygame_hubs: list[HubForVisual],
                  shots: list[dict[str, tuple[str, str]]],
                  drones: list[Drone]) -> None:
+        """Open a window and animate the drones along their turns.
+
+        Each turn stays on screen for 30 frames. The window closes when
+        the user quits it.
+
+        Args:
+            map (Map): Map whose connections are drawn.
+            pygame_hubs (list[HubForVisual]): Hubs with pixel positions.
+            shots (list[dict[str, tuple[str, str]]]): Drone positions for
+                each turn, as returned by turn_shot.
+            drones (list[Drone]): Drones to draw.
+
+        Returns:
+            None: The function returns when the window is closed.
+        """
         connections = map.connections
 
         pygame.init()

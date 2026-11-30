@@ -1,9 +1,9 @@
-from .utils import Tools
-from .map import choose_map
-from .config import Hub, Map, Drone
+from utils import Tools
+from map import choose_map
+from config import Hub, Map, Drone
 import re
-from .path_finding import Test
-from .visual import HubForVisual, VisualTools
+from path_finding import Test
+from visual import HubForVisual, VisualTools
 
 
 if __name__ == "__main__":
@@ -105,7 +105,7 @@ if __name__ == "__main__":
         drones_gps.append(algo.play_turn(drones, map, neighbors))
         turn += 1
 
-    for i in range(len(drones_gps)):
+    for i in range(1, len(drones_gps)):
         # print(location)
         for c in drones_gps[i]:
             print(c, end=" ")

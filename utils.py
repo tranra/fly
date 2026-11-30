@@ -2,10 +2,22 @@ from pathlib import Path
 
 
 class Tools():
+    """Read a map file and split it into hubs and connections."""
+
     @staticmethod
     def get_data(path: Path) -> list[dict[str, str]]:
-        """
-        Open the map file, get all usefull content inside it.
+        """Read a map file and keep every non-comment line.
+
+        Args:
+            path (Path): Path of the map file.
+
+        Returns:
+            list[dict[str, str]]: One dictionary per line. The key is the
+                line type and the value is the rest of the line.
+
+        Raises:
+            Exception: If the file is empty.
+            ValueError: If a line has an unknown key, bad syntax, or no value.
         """
 
         try:
@@ -25,6 +37,7 @@ class Tools():
                                 "end_hub", "hub", "connection"]
         raw: list[dict[str, str]] = []
         for i in range(len(file)):
+            line_number = i + 1
             store: dict[str, str] = {}
             if file[i].startswith('#') or not file[i].strip():
                 continue
@@ -32,22 +45,31 @@ class Tools():
                 temp: list[str] = file[i].strip().split(':')
                 if len(temp) != 2:
                     raise ValueError("Error: Invalid syntax "
-                                     f"in line {enumerate(file, start=1)}.\n")
+                                     f"in line {line_number}.\n")
                 store[temp[0].strip()] = temp[1].strip()
                 if temp[0].strip() not in valid_key:
                     raise ValueError("Error: Unknown map key "
-                                     f"in line {enumerate(file, start=1)}.\n")
+                                     f"in line {line_number}.\n")
                 if not store[temp[0].strip()]:
                     raise ValueError("Error: Missing value in line "
-                                     f"{enumerate(file, start=1)}")
+                                     f"{line_number}")
                 raw.append(store)
 
         return raw
 
     @staticmethod
     def get_hub_data(raw: list[dict[str, str]]) -> list[dict[str, str]]:
-        """
-        Get all hub configurations and put it in a list of strings.
+        """Collect the hub, start, and end lines.
+
+        Args:
+            raw (list[dict[str, str]]): Lines returned by get_data.
+
+        Returns:
+            list[dict[str, str]]: Hub lines, including the start and the end.
+
+        Raises:
+            ValueError: If a hub value is missing, or if the file does not
+                contain exactly one start and one end.
         """
 
         check_start: list[str] = []
@@ -76,8 +98,16 @@ class Tools():
 
     @staticmethod
     def get_connection_data(raw: list[dict[str, str]]) -> list[dict[str, str]]:
-        """
-        Get all connections in the map and put it in a list of strings.
+        """Collect the connection lines.
+
+        Args:
+            raw (list[dict[str, str]]): Lines returned by get_data.
+
+        Returns:
+            list[dict[str, str]]: Connection lines.
+
+        Raises:
+            ValueError: If a connection line has no value.
         """
 
         links: list[dict[str, str]] = []
