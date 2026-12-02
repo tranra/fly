@@ -1,3 +1,5 @@
+"""Method to choose map."""
+
 from pathlib import Path
 import sys
 
@@ -12,7 +14,6 @@ def choose_map() -> Path:
         Exception: If the maps directory or the chosen category is empty,
             or if the typed choice is out of range.
     """
-
     print("\nFly_in")
     print("-"*30)
 
@@ -33,7 +34,7 @@ def choose_map() -> Path:
         if 1 > level <= len(categories):
             raise Exception("Eroor: Invalid choice!")
         subdir = map_dir/categories[int(level) - 1]
-        print(f"Subdirectory: {subdir}")
+        # print(f"Subdirectory: {subdir}")
     except ValueError:
         print("Eroor: Invalid choice!")
         sys.exit(1)

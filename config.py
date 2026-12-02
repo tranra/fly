@@ -1,3 +1,6 @@
+"""Classes to configurate hubs, connections and the whole map."""
+
+
 class Hub():
     """Represent one zone of the map.
 
@@ -49,7 +52,6 @@ class Hub():
         Raises:
             ValueError: If coordinates, metadata, or the zone type are invalid.
         """
-
         var = list(content.values())[0]
         index = var.find("[")
         basic: str = var[:index]
@@ -158,7 +160,6 @@ class Connection():
             ValueError: If the line or its capacity is invalid.
             AttributeError: If either endpoint name is unknown.
         """
-
         var = list(content.values())[0]
         line = var.strip().split(' ')
 
@@ -259,7 +260,6 @@ class Map():
             ValueError: If the drone count, a hub, or a connection is invalid.
             Exception: If nb_drones is not a positive integer.
         """
-
         nb_drones = 1
         if 'nb_drones' in raw_data[0].keys():
             try:
@@ -321,7 +321,6 @@ class Map():
         Returns:
             dict[str, list[Hub]]: Neighboring hubs for each hub name.
         """
-
         neighbors: dict[str, list[Hub]] = {}
         for home in hubs.keys():
             lists: list[Hub] = []
@@ -361,7 +360,6 @@ class Drone:
             delivered (bool): Whether the drone has reached the end hub.
             path (list[str]): Planned hub names from the start to the end.
         """
-
         self.id = id
         self.index = index
         self.in_transit = in_transit

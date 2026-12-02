@@ -1,3 +1,5 @@
+"""Main function to run the program."""
+
 from utils import Tools
 from map import choose_map
 from config import Hub, Map, Drone
@@ -121,7 +123,7 @@ if __name__ == "__main__":
 
     #         print(var)
 
-    print(f"\nturn:{turn}")
+    print(f"\nNumber of turns:{turn}")
 
     width = 1400
     heigth = 600

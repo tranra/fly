@@ -1,3 +1,5 @@
+"""Class that contains pathfinding and routing management algorithms."""
+
 from config import Map, Hub, Drone, Connection
 
 
@@ -41,7 +43,6 @@ class Test:
             list[str]: Hub names from start to the end. Empty when no path
                 reaches the end.
         """
-
         costs: dict[str, int | float] = {}
         parents: dict[str, str | None] = {}
         priorities: dict[str, int] = {}

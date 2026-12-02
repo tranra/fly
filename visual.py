@@ -1,3 +1,5 @@
+"""Classes for visualizing and simulating map and drones routing."""
+
 import pygame
 from config import Map, Drone, Hub
 
@@ -115,8 +117,6 @@ class DroneForVisual:
         Returns:
             DroneForVisual: The drone with its pixel position.
         """
-
-        # for id in turn_state:
         if turn_state[drone.id][1] and pygame_hubs:
             for hub in pygame_hubs:
                 if hub.name and turn_state[drone.id][0] == hub.name:
@@ -156,7 +156,6 @@ class VisualTools:
             list[dict[str, tuple[str, str]]]: One dictionary per turn. The
                 tuple is (hub, "") or (hub_a, hub_b).
         """
-
         current: dict[str, tuple[str, str]] = {}
         for vehicule in drones:
             current[vehicule.id] = vehicule.path[0], ''

@@ -1,14 +1,15 @@
 SRC:= main
+MAP?= 
 
 install:
 	pip install uv
 	uv sync
 
 run:
-	uv run python -m $(SRC)
+	uv run python -m $(SRC) $(MAP)
 
 debug:
-	uv run python -m pdb $(SRC)
+	uv run python -m pdb $(SRC) $(MAP)
 
 clean:
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +

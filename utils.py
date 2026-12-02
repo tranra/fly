@@ -1,3 +1,5 @@
+"""Useful methods for processing map content."""
+
 from pathlib import Path
 
 
@@ -19,7 +21,6 @@ class Tools():
             Exception: If the file is empty.
             ValueError: If a line has an unknown key, bad syntax, or no value.
         """
-
         try:
             with open(path, 'r') as f:
                 file = f.readlines()
@@ -71,7 +72,6 @@ class Tools():
             ValueError: If a hub value is missing, or if the file does not
                 contain exactly one start and one end.
         """
-
         check_start: list[str] = []
         check_end: list[str] = []
         hubs: list[dict[str, str]] = []
@@ -109,7 +109,6 @@ class Tools():
         Raises:
             ValueError: If a connection line has no value.
         """
-
         links: list[dict[str, str]] = []
         for line in raw:
             if "connection" in line.keys():
