@@ -2,6 +2,63 @@
 
 from pathlib import Path
 import sys
+import argparse
+
+
+def map_parser() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description='Fly-in',
+                                     usage='uv run python -m src'
+                                     '[MAP=<path>]')
+    parser.add_argument('MAP=', type=str)
+    return parser.parse_args()
+
+
+def map_choice() -> Path:
+    print("\nFly_in")
+    print("-"*30)
+
+    arg = map_parser()
+    if not arg.MAP:
+        raise argparse.ArgumentTypeError(
+            'Error: Missing path.')
+
+    root = Path.cwd()
+    if arg.endswith(".txt"):
+        map = next(root.rglob(arg.MAP))
+        if not map:
+            raise argparse.ArgumentTypeError(
+                'Error: Path cannot be empty.')
+    else:
+        target: Path = root/Path(arg.MAP)
+        while not target.is_file():
+            if target.is_dir():
+                contents: list[str] = sorted(
+                    [item.name for item in target.iterdir()])
+            if not contents:
+                raise Exception("Error: No available map.")
+            print("\nAvailable map:\n")
+            for i in range(len(contents)):
+                print(f"{i + 1}- {contents[i]}")
+            choice = input("\nChoose map: ")
+            try:
+                level = int(choice)
+                if 1 > level <= len(contents):
+                    raise Exception("Eroor: Invalid choice!")
+                subdir = root/contents[int(level) - 1]
+                # print(f"Subdirectory: {subdir}")
+                target = target/subdir
+                if target.is_file() and target.name.endswith('.txt'):
+                    map = target
+                elif target.is_file() and not target.name.endswith('.txt'):
+                    raise Exception("Error: Map file should be a text file.")
+            except ValueError:
+                print("Eroor: Invalid choice!")
+                sys.exit(1)
+            except Exception as e:
+                print(e)
+                sys.exit(1)
+
+    return map
 
 
 def choose_map() -> Path:
