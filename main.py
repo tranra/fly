@@ -1,7 +1,7 @@
 """Main function to run the program."""
 
 from utils import Tools
-from map import choose_map
+from map import map_choice
 from config import Hub, Map, Drone
 import re
 from path_finding import Test
@@ -11,7 +11,8 @@ from visual import HubForVisual, VisualTools
 if __name__ == "__main__":
     tool = Tools()
     # try:
-    path = choose_map()
+    # path = choose_map()
+    path = map_choice()
     data = tool.get_data(path)
     # print(f"data: {data}\n")
     # for i in data:
