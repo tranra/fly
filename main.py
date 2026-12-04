@@ -6,6 +6,7 @@ from config import Hub, Map, Drone
 import re
 from path_finding import Test
 from visual import HubForVisual, VisualTools
+import sys
 
 
 if __name__ == "__main__":
@@ -68,4 +69,5 @@ if __name__ == "__main__":
         shots = VisualTools.turn_shot(drones_gps, drones)
         VisualTools.draw_map(map, pygame_hubs, shots, drones)
     except Exception as e:
-        print(e)
+        print(e, file=sys.stderr)
+        sys.exit(1)
