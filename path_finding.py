@@ -1,4 +1,4 @@
-"""Class that contains pathfinding and routing management algorithms."""
+"""Search for a path and move the drones one turn at a time."""
 
 from config import Map, Hub, Drone, Connection
 
@@ -242,17 +242,11 @@ class Test:
                 if not next_path:
                     break
                 old_turns = Test.path_turns(vehicule.path[idx:], hubs)
-                # print(f"\nidxxx: {vehicule.path[idx:]}")
-                # print(f"\nbefore idxxx: {vehicule.path[:idx]}")
 
                 new_turns = Test.path_turns(next_path, hubs)
-                # print(old_turns, new_turns, idx)
                 if new_turns > old_turns + 1:
                     break
                 new_path = vehicule.path[:idx] + next_path
                 vehicule.path = new_path
-
-        # for drone in drones:
-        #     print(drone.id, drone.path)
 
         return location

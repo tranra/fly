@@ -20,10 +20,12 @@ Python 3.10 or later is required.
 
 ```bash
 make install
-make run
+make run MAP=maps/easy/01_linear_path.txt
 ```
 
-`make run` asks for a map category, then for a map file. It prints one line of movements per turn, prints the total number of turns, and opens a window with the network. Close the window to leave the program.
+`MAP` is required. A path ending in `.txt` opens that file. A directory name, such as `MAP=maps/easy`, lists its contents with numbers and asks again until a `.txt` file is chosen. Without `MAP`, the program stops with `Missing path.`
+
+The program prints one line of movements per turn, then the total number of turns, and opens a window with the network. Close the window to leave the program.
 
 ```bash
 make test          # run unittest on the maps
@@ -87,7 +89,7 @@ D0-waypoint2 D1-waypoint1
 D0-goal D1-waypoint2
 D1-goal
 
-turn:4
+Number of turns:4
 ```
 
 The link accepts one drone, so `D1` moves one turn after `D0`. Both drones are delivered in 4 turns. The target for this map is 6 turns or fewer.

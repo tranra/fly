@@ -1,4 +1,4 @@
-"""Classes for visualizing and simulating map and drones routing."""
+"""Draw the map and animate the drones in a pygame window."""
 
 import pygame
 from config import Map, Drone, Hub

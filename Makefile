@@ -1,5 +1,5 @@
 SRC:= main
-MAP?= ''
+MAP?=
 
 install:
 	pip install uv

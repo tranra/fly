@@ -1,4 +1,4 @@
-"""Classes to configurate hubs, connections and the whole map."""
+"""Configure hubs, connections, drones, and the whole map."""
 
 
 class Hub():
@@ -52,18 +52,20 @@ class Hub():
         Raises:
             ValueError: If coordinates, metadata, or the zone type are invalid.
         """
-        var = list(content.values())[0]
+        line_number = content['line']
+        var = next(value for key, value in content.items() if key != 'line')
         index = var.find("[")
         basic: str = var[:index]
         data = var[index:]
         if not (data.startswith('[') and data.endswith(']')):
             raise ValueError(
-                f"Error: Invalid value '{data}' in '{var}'.\n")
+                f"Error: Invalid value '{data}' in line '{line_number}'.\n")
 
         line: list[str] = basic.strip().split(' ')
 
         if len(line) < 3:
-            raise ValueError(f"Error: Missing hub value in '{var}'.\n")
+            raise ValueError("Error: Missing hub value "
+                             f"in line '{line_number}'.\n")
         name = line[0]
 
         try:
@@ -71,8 +73,8 @@ class Hub():
             y = int(line[2])
         except ValueError:
             raise ValueError(
-                "Error: Hub coordinates must be integers.\n"
-                ) from None
+                "Error: Hub coordinates must be integers "
+                f"in line {line_number}\n") from None
 
         color: str = "black"
         zone: str = "normal"
@@ -85,13 +87,13 @@ class Hub():
             if len(contents) != 2:
                 raise ValueError("Error: Missing '=' or "
                                  f"missing value inside '{item}' "
-                                 f"in {var}.\n")
+                                 f"in line {line_number}.\n")
 
             if contents[0] == 'color':
                 if not contents[1].isalpha():
                     raise ValueError(
                         f"Error: Invalid color '{contents[1]} "
-                        f"in {var}'.\n")
+                        f"in line {line_number}'.\n")
                 if contents[1] == 'rainbow':
                     color = 'green'
                 else:
@@ -101,19 +103,23 @@ class Hub():
                     contents[1].isalpha() and contents[1] in zone_type
                         ):
                     raise ValueError(
-                        f"Error: Invalid zone '{contents[1]} in {var}'.\n")
+                        f"Error: Invalid zone '{contents[1]} "
+                        f"in line {line_number}'.\n")
                 zone = contents[1]
             elif contents[0] == 'max_drones':
                 try:
                     max_drone = int(contents[1])
                 except ValueError:
                     raise ValueError(
-                        "Error: Max_drone must be integer.\n") from None
+                        "Error: Max_drone must be integer "
+                        f"in line {line_number}.\n") from None
                 if max_drone < 1:
                     raise ValueError(
-                        "Error: max_drone must be at least 1.\n")
+                        "Error: max_drone must be at least 1 "
+                        f"in line {line_number}.\n")
             else:
-                raise ValueError(f"Error: Unknown key '{contents[0]}'.\n")
+                raise ValueError(f"Error: Unknown key '{contents[0]}' "
+                                 f"in line {line_number}.\n")
 
         is_visited = False
 
@@ -160,7 +166,8 @@ class Connection():
             ValueError: If the line or its capacity is invalid.
             AttributeError: If either endpoint name is unknown.
         """
-        var = list(content.values())[0]
+        line_number = content['line']
+        var = next(value for key, value in content.items() if key != 'line')
         line = var.strip().split(' ')
 
         max_link_capacity = 1
@@ -169,45 +176,48 @@ class Connection():
 
         if not line:
             raise ValueError(
-                "Error: Connection declared with missing value.\n")
+                "Error: Connection declared with missing value "
+                f"in line {line_number}.\n")
         elif len(line) > 2:
-            raise ValueError(f"Error: Invalid value in {var}.\n")
+            raise ValueError(f"Error: Invalid value in line {line_number}.\n")
         else:
             data = line[0].strip().split('-')
             if len(data) != 2:
                 raise ValueError("Error: Invalid connection "
-                                 f"in line '{var}'.\n")
+                                 f"in line '{line_number}'.\n")
             if data[0] in hub_store.keys():
                 a = hub_store[data[0]]
             else:
-                raise AttributeError(f"Unknown hub in '{var}'.\n")
+                raise AttributeError(f"Unknown hub in line '{line_number}'.\n")
             if data[1] in hub_store.keys():
                 b = hub_store[data[1]]
             else:
-                raise AttributeError(f"Unknown hub in '{var}'.\n")
+                raise AttributeError(f"Unknown hub in line '{line_number}'.\n")
 
             if len(line) == 2:
                 new_data: str = line[1]
                 if not (new_data.startswith('[') and new_data.endswith(']')):
                     raise ValueError(
-                        f"Error: Unknown value in '{var}'.\n")
+                        f"Error: Unknown value in line '{line_number}'.\n")
                 metadata: list[str] = new_data.strip('[]').split('=')
                 if len(metadata) != 2:
-                    raise ValueError("Error: Missing '=' or "
-                                     f"missing value inside '{var}'.\n")
+                    raise ValueError("Error: Missing '=' or missing value "
+                                     f"inside line '{line_number}'.\n")
                 key, value = metadata
                 if key == "max_link_capacity":
                     try:
                         max_link_capacity = int(value)
                     except ValueError:
                         raise ValueError(
-                            "Error: max_link_capacity must be integer.\n"
-                            ) from None
+                            "Error: max_link_capacity must be integer "
+                            f"in line {line_number}.\n") from None
                     if max_link_capacity < 1:
                         raise ValueError(
-                            "Error: max_link_capacity must be at least 1.\n")
+                            "Error: max_link_capacity must be at least 1 "
+                            f"in line {line_number}.\n")
                 else:
-                    raise ValueError(f"Error: Unkown key '{key}' in '{var}'`.")
+                    raise ValueError(f"Error: Unkown key '{key}' "
+                                     f"in line '{line_number}'`.")
 
         return cls(a, b, max_link_capacity)
 
@@ -266,13 +276,16 @@ class Map():
                 nb_drones = int(raw_data[0]['nb_drones'])
                 if nb_drones <= 0:
                     raise Exception("Error: nb_drones must be positive "
-                                    "and at least 1.\n")
+                                    "and at least 1 in line "
+                                    f"{raw_data[0]['line']}.\n")
             except ValueError:
                 raise ValueError(
-                    "Error: 'nb_drones' must be a positive integer.\n")
+                    "Error: 'nb_drones' must be a positive integer "
+                    f"in line {raw_data[0]['line']}.\n")
         else:
             raise ValueError("Error: 'nb_drones' must be defined in the "
-                             "first line of the map.\n")
+                             "first line of the map in line "
+                             f"{raw_data[0]['line']}.\n")
 
         hubs: dict[str, Hub] = {}
         for item in hub_data:

@@ -1,4 +1,4 @@
-"""Useful methods for processing map content."""
+"""Read a map file and split its lines into hubs and connections."""
 
 from pathlib import Path
 
@@ -47,6 +47,7 @@ class Tools():
                 if len(temp) != 2:
                     raise ValueError("Error: Invalid syntax "
                                      f"in line {line_number}.\n")
+                store['line'] = str(line_number)
                 store[temp[0].strip()] = temp[1].strip()
                 if temp[0].strip() not in valid_key:
                     raise ValueError("Error: Unknown map key "

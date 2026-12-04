@@ -1,4 +1,4 @@
-"""Unittest."""
+"""Check that playable maps finish and that invalid maps are rejected."""
 
 import re
 import unittest
