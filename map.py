@@ -76,7 +76,9 @@ def map_choice() -> Path:
             print("\nAvailable map:\n", file=sys.stderr)
             for i in range(len(contents)):
                 print(f"{i + 1}- {contents[i]}", file=sys.stderr)
-            choice = input("\nChoose map: ")
+            print("\nChoose map: ")
+            choice = input()
+            print(f"Your choice: {choice}", file=sys.stderr)
             try:
                 level = int(choice)
                 if not 1 <= level <= len(contents):
