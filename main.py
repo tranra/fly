@@ -4,7 +4,7 @@ from utils import Tools
 from map import map_choice
 from config import Hub, Map, Drone
 import re
-from path_finding import Test
+from path_finding import Algos
 from visual import HubForVisual, VisualTools
 import sys
 
@@ -34,7 +34,7 @@ if __name__ == "__main__":
         neighbors = map.find_neighbors(map.connections, map.hubs)
         print()
 
-        algo = Test()
+        algo = Algos()
         way = algo.use_dijkstra(map, neighbors, map.start)
         drones: list[Drone] = []
         for i in range(map.nb_drones):

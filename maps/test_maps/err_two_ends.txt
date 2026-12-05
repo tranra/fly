@@ -1,5 +1,0 @@
-nb_drones: 2
-start_hub: start 0 0
-end_hub: g1 3 0
-end_hub: g2 4 0
-connection: start-g1

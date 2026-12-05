@@ -3,7 +3,7 @@
 from config import Map, Hub, Drone, Connection
 
 
-class Test:
+class Algos:
     """Find paths and move the drones for one simulation turn."""
 
     @staticmethod
@@ -69,7 +69,7 @@ class Test:
                 if (host.zone == "blocked" or host.name in skip
                    or host.name in done):
                     continue
-                turn = parent_cost + Test.turn_cost(host)
+                turn = parent_cost + Algos.turn_cost(host)
                 bonus = priorities[current]
                 if host.zone == "priority":
                     bonus += 1
@@ -107,7 +107,7 @@ class Test:
         Returns:
             int | float: Total turns needed to walk the path.
         """
-        return sum(Test.turn_cost(hubs[name]) for name in path[1:])
+        return sum(Algos.turn_cost(hubs[name]) for name in path[1:])
 
     @staticmethod
     def play_turn(
@@ -238,12 +238,12 @@ class Test:
 
                 if A in hubs:
                     start = hubs[A]
-                next_path = Test.use_dijkstra(map, neighbors, start, excluded)
+                next_path = Algos.use_dijkstra(map, neighbors, start, excluded)
                 if not next_path:
                     break
-                old_turns = Test.path_turns(vehicule.path[idx:], hubs)
+                old_turns = Algos.path_turns(vehicule.path[idx:], hubs)
 
-                new_turns = Test.path_turns(next_path, hubs)
+                new_turns = Algos.path_turns(next_path, hubs)
                 if new_turns > old_turns + 1:
                     break
                 new_path = vehicule.path[:idx] + next_path

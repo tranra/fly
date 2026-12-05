@@ -81,13 +81,14 @@ class Hub():
         max_drone = 1
 
         zone_type: list[str] = ["normal", "blocked", "restricted", "priority"]
-        metadata: list[str] = data.strip("[]").split(" ")
+        meta: list[str] = data.strip("[]").split()
+        meta_string: str = " ".join(meta)
+        metadata: list[str] = meta_string.split()
         for item in metadata:
             contents: list[str] = item.split('=')
             if len(contents) != 2:
-                raise ValueError("Error: Missing '=' or "
-                                 f"missing value inside '{item}' "
-                                 f"in line {line_number}.\n")
+                raise ValueError("Error: Missing or Invalid value "
+                                 f"inside '{item}' in line {line_number}.\n")
 
             if contents[0] == 'color':
                 if not contents[1].isalpha():
@@ -168,7 +169,7 @@ class Connection():
         """
         line_number = content['line']
         var = next(value for key, value in content.items() if key != 'line')
-        line = var.strip().split(' ')
+        line = var.strip().split(' ', 1)
 
         max_link_capacity = 1
         a: Hub | None = None
@@ -201,7 +202,7 @@ class Connection():
                         f"Error: Unknown value in line '{line_number}'.\n")
                 metadata: list[str] = new_data.strip('[]').split('=')
                 if len(metadata) != 2:
-                    raise ValueError("Error: Missing '=' or missing value "
+                    raise ValueError("Error: Missing or invalid value "
                                      f"inside line '{line_number}'.\n")
                 key, value = metadata
                 if key == "max_link_capacity":
@@ -288,8 +289,15 @@ class Map():
                              f"{raw_data[0]['line']}.\n")
 
         hubs: dict[str, Hub] = {}
+        coords: dict[tuple[int, int], str] = {}
         for item in hub_data:
             hub = Hub.host(item)
+            pos = (hub.x, hub.y)
+            if pos in coords:
+                raise ValueError(f"Error: Hubs '{coords[pos]}' and"
+                                 f" '{hub.name}' share the same coordinates"
+                                 f" {pos}.\n")
+            coords[pos] = hub.name
             hubs[hub.name] = hub
 
         connections: list[Connection] = []

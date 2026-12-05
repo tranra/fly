@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from config import Drone, Map
-from path_finding import Test
+from path_finding import Algos
 from utils import Tools
 
 
@@ -43,7 +43,7 @@ class TestEveryMap(unittest.TestCase):
             with self.subTest(map=str(path.relative_to(ROOT))):
                 game = load(path)
                 neighbors = game.find_neighbors(game.connections, game.hubs)
-                way = Test.use_dijkstra(game, neighbors, game.start)
+                way = Algos.use_dijkstra(game, neighbors, game.start)
                 self.assertTrue(way)
                 drones = [
                     Drone.config_drone(i, list(way))
@@ -52,7 +52,7 @@ class TestEveryMap(unittest.TestCase):
 
                 turns = 0
                 while not all(drone.delivered for drone in drones):
-                    moves = Test.play_turn(drones, game, neighbors)
+                    moves = Algos.play_turn(drones, game, neighbors)
                     for move in moves:
                         self.assertRegex(move, MOVE)
                     turns += 1

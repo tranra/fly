@@ -55,8 +55,7 @@ def map_choice() -> Path:
 
     arg = map_parser()
     if not arg.MAP:
-        raise argparse.ArgumentTypeError(
-            'Error: Missing path.')
+        arg.MAP = "map.txt"
 
     root = Path.cwd()
     if arg.MAP.endswith(".txt"):

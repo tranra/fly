@@ -37,13 +37,19 @@ class Tools():
         valid_key: list[str] = ["nb_drones", "start_hub",
                                 "end_hub", "hub", "connection"]
         raw: list[dict[str, str]] = []
+        index = 0
         for i in range(len(file)):
             line_number = i + 1
             store: dict[str, str] = {}
             if file[i].startswith('#') or not file[i].strip():
                 continue
             else:
-                temp: list[str] = file[i].strip().split(':')
+                if '#' in file[i]:
+                    index = file[i].index('#')
+                    value = file[i][:index]
+                else:
+                    value = file[i]
+                temp: list[str] = value.strip().split(':')
                 if len(temp) != 2:
                     raise ValueError("Error: Invalid syntax "
                                      f"in line {line_number}.\n")
